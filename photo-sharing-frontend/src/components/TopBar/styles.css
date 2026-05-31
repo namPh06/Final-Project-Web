@@ -1,0 +1,107 @@
+.topbar-appBar {
+  background: #1976d2 !important;
+}
+
+.topbar-toolbar {
+  display: grid !important;
+  grid-template-columns: max-content minmax(180px, 1fr) max-content;
+  align-items: center;
+  column-gap: 32px;
+  min-height: 78px !important;
+}
+
+.topbar-brand {
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.topbar-context {
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 24px;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.topbar-action-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar-action-group--view {
+  justify-content: center;
+}
+
+.topbar-account-group {
+  justify-content: flex-end;
+}
+
+.topbar-button {
+  min-width: 118px !important;
+  text-transform: none !important;
+}
+
+.topbar-advanced {
+  margin: 0 !important;
+}
+
+.topbar-checkbox {
+  color: white !important;
+}
+
+.topbar-checkbox.Mui-checked {
+  color: white !important;
+}
+
+.topbar-greeting {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.topbar-login-message {
+  font-weight: 600 !important;
+}
+
+@media (max-width: 900px) {
+  .topbar-toolbar {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    row-gap: 10px;
+    padding-bottom: 12px;
+    padding-top: 12px;
+  }
+
+  .topbar-brand,
+  .topbar-context {
+    text-align: center;
+  }
+
+  .topbar-actions {
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: center;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar-actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .topbar-action-group,
+  .topbar-account-group {
+    justify-content: center;
+  }
+}

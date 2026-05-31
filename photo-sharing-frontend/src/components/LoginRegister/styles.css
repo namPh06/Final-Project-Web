@@ -1,0 +1,104 @@
+.loginregister-root {
+  min-height: calc(100vh - 90px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: #fff;
+  padding: 46px 24px 32px;
+  box-sizing: border-box;
+}
+
+.loginregister-card {
+  width: 680px;
+  max-width: calc(100vw - 48px);
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+}
+
+.loginregister-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 36px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.loginregister-title {
+  margin: 0 0 28px !important;
+  color: #0b0b0b;
+  font-size: 28px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+}
+
+.loginregister-panel--login .MuiOutlinedInput-root {
+  height: 64px;
+  border-radius: 4px;
+}
+
+.loginregister-panel--login .MuiInputLabel-root {
+  color: #424b57;
+  font-size: 18px;
+  transform: translate(17px, 20px) scale(1);
+}
+
+.loginregister-panel--login .MuiInputLabel-shrink {
+  transform: translate(14px, -9px) scale(0.75);
+}
+
+.loginregister-panel--login .MuiOutlinedInput-input {
+  font-size: 18px;
+  padding: 20px 16px;
+}
+
+.loginregister-input {
+  margin-bottom: 16px !important;
+}
+
+.loginregister-input--username {
+  margin-bottom: 24px !important;
+}
+
+.loginregister-input--password {
+  margin-bottom: 8px !important;
+}
+
+.loginregister-btn {
+  border-radius: 4px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+}
+
+.loginregister-btn--primary {
+  height: 58px;
+  margin-bottom: 18px !important;
+  background: #1976d2 !important;
+}
+
+.loginregister-btn--secondary {
+  height: 48px;
+  color: #0d6fdc !important;
+  border-color: #82b8f4 !important;
+}
+
+@media (max-width: 820px) {
+  .loginregister-root {
+    padding: 24px 16px;
+  }
+
+  .loginregister-card {
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 600px) {
+  .loginregister-panel {
+    padding: 28px 20px;
+  }
+
+  .loginregister-title {
+    font-size: 28px !important;
+  }
+}

@@ -1,0 +1,23 @@
+.userlist-container {
+  padding: 8px 4px;
+}
+
+.userlist-counts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.userlist-chip {
+  font-weight: 700;
+}
+
+.userlist-chip--photos {
+  background-color: #daf5e2;
+  color: #146c2e;
+}
+
+.userlist-chip--comments {
+  background-color: #fde2e2;
+  color: #ac1f1f;
+}
