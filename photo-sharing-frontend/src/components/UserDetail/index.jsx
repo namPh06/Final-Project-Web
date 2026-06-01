@@ -22,25 +22,13 @@ function UserDetail() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
-
     Promise.all([fetchModel(`/user/${userId}`), fetchModel(`/photosOfUser/${userId}`)])
       .then(([userData, photoData]) => {
-        if (isMounted) {
-          setUser(userData);
-          setPhotoCount(photoData.length);
-          setError("");
-        }
+        setUser(userData);
+        setPhotoCount(photoData.length);
+        setError("");
       })
-      .catch((loadError) => {
-        if (isMounted) {
-          setError(loadError.message || "Failed to load user details.");
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+      .catch(() => setError("Failed to load user details."));
   }, [userId]);
 
   if (error) {

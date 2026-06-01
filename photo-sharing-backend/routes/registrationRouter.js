@@ -52,7 +52,7 @@ router.post("/user", async (req, res) => {
     if (error.code === 11000) {
       return res.status(400).json({ message: `The login name "${login_name}" is already taken.` });
     }
-    return res.status(500).json({ message: "Server error during registration.", error: error.message });
+    return res.status(500).json({ message: "Server error during registration." });
   }
 });
 

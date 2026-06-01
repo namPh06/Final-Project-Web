@@ -38,27 +38,13 @@ function UserComments() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
-
     Promise.all([fetchModel(`/user/${userId}`), fetchModel(`/commentsOfUser/${userId}`)])
       .then(([userData, commentsData]) => {
-        if (!isMounted) {
-          return;
-        }
-
         setUser(userData);
         setComments(commentsData);
         setError("");
       })
-      .catch((loadError) => {
-        if (isMounted) {
-          setError(loadError.message || "Failed to load comments.");
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+      .catch(() => setError("Failed to load comments."));
   }, [userId]);
 
   if (error) {

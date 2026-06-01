@@ -2,7 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../db/userModel");
-const { JWT_SECRET } = require("../middleware/authMiddleware");
+const { authMiddleware, JWT_SECRET } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -25,7 +25,6 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ message: `No account found with login name "${login_name}".` });
     }
 
-    // If user has a password set, verify it; otherwise reject
     if (!user.password) {
       return res.status(400).json({ message: "This account has no password set. Please re-run dbLoad.js." });
     }
@@ -51,21 +50,12 @@ router.post("/login", async (req, res) => {
       login_name: user.login_name,
       token,
     });
-  } catch (error) {
-    return res.status(500).json({ message: "Server error during login.", error: error.message });
+  } catch {
+    return res.status(500).json({ message: "Server error during login." });
   }
 });
 
-/**
- * POST /admin/logout
- * Body: {} (empty)
- * The token is deleted on the client side. We just validate that a token was provided.
- */
-router.post("/logout", (req, res) => {
-  const authHeader = req.headers["authorization"];
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(400).json({ message: "No user is currently logged in." });
-  }
+router.post("/logout", authMiddleware, (_req, res) => {
   return res.status(200).json({ message: "Logged out successfully." });
 });
 

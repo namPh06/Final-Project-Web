@@ -69,13 +69,13 @@ function CommentItem({ photoId, comment, currentUser, navigate, onUpdate }) {
     setError("");
 
     try {
-      const updatedPhoto = await putModel(`/commentsOfPhoto/${photoId}/${comment._id}`, {
+      await putModel(`/commentsOfPhoto/${photoId}/${comment._id}`, {
         comment: editText.trim(),
       });
       setIsEditing(false);
-      onUpdate(updatedPhoto);
-    } catch (requestError) {
-      setError(requestError.message || "Failed to edit comment.");
+      onUpdate();
+    } catch {
+      setError("Failed to edit comment.");
     } finally {
       setSaving(false);
     }
@@ -90,10 +90,10 @@ function CommentItem({ photoId, comment, currentUser, navigate, onUpdate }) {
     setError("");
 
     try {
-      const updatedPhoto = await deleteModel(`/commentsOfPhoto/${photoId}/${comment._id}`);
-      onUpdate(updatedPhoto);
-    } catch (requestError) {
-      setError(requestError.message || "Failed to delete comment.");
+      await deleteModel(`/commentsOfPhoto/${photoId}/${comment._id}`);
+      onUpdate();
+    } catch {
+      setError("Failed to delete comment.");
       setDeleting(false);
     }
   };
@@ -225,13 +225,13 @@ function CommentForm({ photoId, onCommentAdded }) {
     setError("");
 
     try {
-      const updatedPhoto = await postModel(`/commentsOfPhoto/${photoId}`, {
+      await postModel(`/commentsOfPhoto/${photoId}`, {
         comment: text.trim(),
       });
       setText("");
-      onCommentAdded(updatedPhoto);
-    } catch (requestError) {
-      setError(requestError.message || "Failed to add comment.");
+      onCommentAdded();
+    } catch {
+      setError("Failed to add comment.");
     } finally {
       setLoading(false);
     }
@@ -328,14 +328,8 @@ function UserPhotos({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let isMounted = true;
-
     Promise.all([fetchModel(`/user/${userId}`), fetchModel(`/photosOfUser/${userId}`)])
       .then(([userData, photoData]) => {
-        if (!isMounted) {
-          return;
-        }
-
         setUser(userData);
         setPhotos(photoData);
         setError("");
@@ -347,26 +341,16 @@ function UserPhotos({
           setCurrentIndex(0);
         }
       })
-      .catch((loadError) => {
-        if (isMounted) {
-          setError(loadError.message || "Failed to load photos.");
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+      .catch(() => setError("Failed to load photos."));
   }, [userId, photoIndexParam, refreshKey]);
 
-  const handlePhotoUpdate = (updatedPhoto) => {
-    setPhotos((currentPhotos) =>
-      currentPhotos.map((photo) =>
-        String(photo._id) === String(updatedPhoto._id) ? updatedPhoto : photo,
-      ),
-    );
-    if (onUserStatsChanged) {
-      onUserStatsChanged();
-    }
+  const refreshPhotos = () => {
+    fetchModel(`/photosOfUser/${userId}`)
+      .then((photoData) => {
+        setPhotos(photoData);
+        onUserStatsChanged?.();
+      })
+      .catch(() => setError("Failed to reload photos."));
   };
 
   if (error) {
@@ -424,7 +408,7 @@ function UserPhotos({
         <PhotoCard
           photo={photo}
           navigate={navigate}
-          onUpdate={handlePhotoUpdate}
+          onUpdate={refreshPhotos}
           currentUser={loggedInUser}
         />
       </Box>
@@ -442,7 +426,7 @@ function UserPhotos({
             key={photo._id}
             photo={photo}
             navigate={navigate}
-            onUpdate={handlePhotoUpdate}
+            onUpdate={refreshPhotos}
             currentUser={loggedInUser}
           />
         ))}

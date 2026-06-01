@@ -21,15 +21,8 @@ const App = () => {
     const token = localStorage.getItem("photo_app_token");
     const savedUser = localStorage.getItem("photo_app_user");
 
-    if (!token || !savedUser) {
-      return;
-    }
-
-    try {
+    if (token && savedUser) {
       setLoggedInUser(JSON.parse(savedUser));
-    } catch {
-      localStorage.removeItem("photo_app_user");
-      localStorage.removeItem("photo_app_token");
     }
   }, []);
 

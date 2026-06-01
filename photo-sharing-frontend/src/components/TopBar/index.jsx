@@ -17,7 +17,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import fetchModel, { postFormData, postModel } from "../../lib/fetchModelData";
-import "./styles.css";    
+import "./styles.css";
 
 function TopBar({
   advancedFeatures,
@@ -34,8 +34,6 @@ function TopBar({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploadError, setUploadError] = useState("");
-  const [uploadSuccess, setUploadSuccess] = useState("");
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!loggedInUser) {
@@ -43,7 +41,6 @@ function TopBar({
       return undefined;
     }
 
-    let isMounted = true;
     const match = location.pathname.match(/^\/(users|photos|comments)\/([^/]+)/);
 
     if (!match) {
@@ -55,10 +52,6 @@ function TopBar({
 
     fetchModel(`/user/${userId}`)
       .then((user) => {
-        if (!isMounted) {
-          return;
-        }
-
         if (section === "photos") {
           setContextText(`Photos of ${user.first_name} ${user.last_name}`);
         } else if (section === "comments") {
@@ -68,23 +61,12 @@ function TopBar({
         }
       })
       .catch(() => {
-        if (isMounted) {
-          setContextText("Photo Sharing App");
-        }
+        setContextText("Photo Sharing App");
       });
-
-    return () => {
-      isMounted = false;
-    };
   }, [location.pathname, loggedInUser]);
 
   const handleLogout = async () => {
-    try {
-      await postModel("/admin/logout", {});
-    } catch {
-      // The client still clears its token if the server already considers it logged out.
-    }
-
+    await postModel("/admin/logout", {}).catch(() => {});
     onLogout();
     navigate("/login");
   };
@@ -92,7 +74,6 @@ function TopBar({
   const openUpload = () => {
     setSelectedFile(null);
     setUploadError("");
-    setUploadSuccess("");
     setUploadOpen(true);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -100,15 +81,12 @@ function TopBar({
   };
 
   const closeUpload = () => {
-    if (!uploading) {
-      setUploadOpen(false);
-    }
+    setUploadOpen(false);
   };
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0] || null);
     setUploadError("");
-    setUploadSuccess("");
   };
 
   const handleUploadSubmit = async () => {
@@ -120,26 +98,19 @@ function TopBar({
     const formData = new FormData();
     formData.append("uploadedphoto", selectedFile);
 
-    setUploading(true);
     setUploadError("");
-    setUploadSuccess("");
 
     try {
       await postFormData("/photos/new", formData);
       setSelectedFile(null);
-      setUploadSuccess("Photo uploaded.");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
-      if (onPhotoUploaded) {
-        onPhotoUploaded();
-      }
+      onPhotoUploaded?.();
       navigate(`/photos/${loggedInUser._id}`);
-      setTimeout(() => setUploadOpen(false), 700);
-    } catch (error) {
-      setUploadError(error.message || "Upload failed.");
-    } finally {
-      setUploading(false);
+      setUploadOpen(false);
+    } catch {
+      setUploadError("Upload failed.");
     }
   };
 
@@ -179,8 +150,7 @@ function TopBar({
                         id="advanced-features-checkbox"
                         checked={advancedFeatures || false}
                         onChange={(event) =>
-                          onAdvancedFeaturesChange &&
-                          onAdvancedFeaturesChange(event.target.checked)
+                          onAdvancedFeaturesChange?.(event.target.checked)
                         }
                         size="small"
                         className="topbar-checkbox"
@@ -243,25 +213,20 @@ function TopBar({
                 {uploadError}
               </Typography>
             )}
-            {uploadSuccess && (
-              <Typography color="success.main" variant="body2">
-                {uploadSuccess}
-              </Typography>
-            )}
           </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeUpload} disabled={uploading} sx={{ textTransform: "none" }}>
+          <Button onClick={closeUpload} sx={{ textTransform: "none" }}>
             Cancel
           </Button>
           <Button
             id="upload-submit-btn"
             variant="contained"
             onClick={handleUploadSubmit}
-            disabled={uploading || !selectedFile}
+            disabled={!selectedFile}
             sx={{ textTransform: "none" }}
           >
-            {uploading ? "Uploading..." : "Upload"}
+            Upload
           </Button>
         </DialogActions>
       </Dialog>

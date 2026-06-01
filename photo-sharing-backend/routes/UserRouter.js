@@ -7,47 +7,35 @@ const { authMiddleware } = require("../middleware/authMiddleware");
 
 router.get("/list", authMiddleware, async (request, response) => {
   try {
-    const [users, photoCounts, commentCounts] = await Promise.all([
-      User.find({}).select("_id first_name last_name").lean(),
-      Photo.aggregate([
-        {
-          $group: {
-            _id: "$user_id",
-            photo_count: { $sum: 1 },
-          },
-        },
-      ]),
-      Photo.aggregate([
-        { $unwind: "$comments" },
-        {
-          $group: {
-            _id: "$comments.user_id",
-            comment_count: { $sum: 1 },
-          },
-        },
-      ]),
-    ]);
+    const users = await User.find({}).select("_id first_name last_name").lean();
+    const usersWithPhotoCount = await Promise.all(
+      users.map(async (user) => {
+        const photosWithComments = await Photo.find({ "comments.user_id": user._id })
+          .select("comments.user_id")
+          .lean();
+        const commentCount = photosWithComments.reduce(
+          (count, photo) =>
+            count +
+            photo.comments.filter(
+              (comment) => String(comment.user_id) === String(user._id),
+            ).length,
+          0,
+        );
 
-    const photoCountMap = new Map(
-      photoCounts.map((item) => [String(item._id), item.photo_count]),
-    );
-    const commentCountMap = new Map(
-      commentCounts.map((item) => [String(item._id), item.comment_count]),
+        return {
+          _id: user._id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          photo_count: await Photo.countDocuments({ user_id: user._id }),
+          comment_count: commentCount,
+        };
+      }),
     );
 
-    response.json(
-      users.map((user) => ({
-        _id: user._id,
-        first_name: user.first_name,
-        last_name: user.last_name,
-        photo_count: photoCountMap.get(String(user._id)) || 0,
-        comment_count: commentCountMap.get(String(user._id)) || 0,
-      })),
-    );
-  } catch (error) {
+    response.json(usersWithPhotoCount);
+  } catch {
     response.status(500).send({
       message: "Unable to fetch users.",
-      error: error.message,
     });
   }
 });
@@ -73,10 +61,9 @@ router.get("/:id", authMiddleware, async (request, response) => {
     }
 
     response.json(user);
-  } catch (error) {
+  } catch {
     response.status(500).send({
       message: "Unable to fetch user details.",
-      error: error.message,
     });
   }
 });

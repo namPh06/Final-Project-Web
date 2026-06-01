@@ -9,7 +9,7 @@ const { authMiddleware } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// ── Multer config for photo uploads ──────────────────────────────────────────
+// Multer config for photo uploads
 const imagesDir = path.join(__dirname, "..", "images");
 if (!fs.existsSync(imagesDir)) {
   fs.mkdirSync(imagesDir, { recursive: true });
@@ -24,7 +24,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// ── Helper ────────────────────────────────────────────────────────────────────
+// Helpers
 async function validateUserId(userId, response) {
   if (!mongoose.Types.ObjectId.isValid(userId)) {
     response.status(400).send({
@@ -44,41 +44,7 @@ async function validateUserId(userId, response) {
   return true;
 }
 
-async function getPhotoWithCommentUsers(photoId) {
-  const photo = await Photo.findById(photoId)
-    .select("_id user_id comments file_name date_time")
-    .lean();
-
-  if (!photo) {
-    return null;
-  }
-
-  const commenterIds = [
-    ...new Set(photo.comments.map((comment) => String(comment.user_id))),
-  ];
-  const commentUsers =
-    commenterIds.length > 0
-      ? await User.find({ _id: { $in: commenterIds } })
-          .select("_id first_name last_name")
-          .lean()
-      : [];
-  const userMap = new Map(commentUsers.map((user) => [String(user._id), user]));
-
-  return {
-    _id: photo._id,
-    user_id: photo.user_id,
-    file_name: photo.file_name,
-    date_time: photo.date_time,
-    comments: photo.comments.map((comment) => ({
-      _id: comment._id,
-      comment: comment.comment,
-      date_time: comment.date_time,
-      user: userMap.get(String(comment.user_id)) || null,
-    })),
-  };
-}
-
-// ── GET /photosOfUser/:id ─────────────────────────────────────────────────────
+// GET /photosOfUser/:id
 router.get("/photosOfUser/:id", authMiddleware, async (request, response) => {
   const { id } = request.params;
 
@@ -125,15 +91,14 @@ router.get("/photosOfUser/:id", authMiddleware, async (request, response) => {
         })),
       })),
     );
-  } catch (error) {
+  } catch {
     response.status(500).send({
       message: "Unable to fetch photos for this user.",
-      error: error.message,
     });
   }
 });
 
-// ── GET /commentsOfUser/:id ───────────────────────────────────────────────────
+// GET /commentsOfUser/:id
 router.get("/commentsOfUser/:id", authMiddleware, async (request, response) => {
   const { id } = request.params;
 
@@ -165,15 +130,14 @@ router.get("/commentsOfUser/:id", authMiddleware, async (request, response) => {
       .sort((left, right) => new Date(right.date_time) - new Date(left.date_time));
 
     response.json(comments);
-  } catch (error) {
+  } catch {
     response.status(500).send({
       message: "Unable to fetch comments for this user.",
-      error: error.message,
     });
   }
 });
 
-// ── POST /commentsOfPhoto/:photo_id ──────────────────────────────────────────
+// POST /commentsOfPhoto/:photo_id
 router.post("/commentsOfPhoto/:photo_id", authMiddleware, async (req, res) => {
   const { photo_id } = req.params;
   const { comment } = req.body;
@@ -200,14 +164,13 @@ router.post("/commentsOfPhoto/:photo_id", authMiddleware, async (req, res) => {
 
     await photo.save();
 
-    const updatedPhoto = await getPhotoWithCommentUsers(photo_id);
-    return res.status(201).json(updatedPhoto);
-  } catch (error) {
-    return res.status(500).json({ message: "Unable to add comment.", error: error.message });
+    return res.status(201).json({ message: "Comment added successfully." });
+  } catch {
+    return res.status(500).json({ message: "Unable to add comment." });
   }
 });
 
-// ── POST /photos/new ──────────────────────────────────────────────────────────
+// PUT /commentsOfPhoto/:photo_id/:comment_id
 router.put("/commentsOfPhoto/:photo_id/:comment_id", authMiddleware, async (req, res) => {
   const { photo_id, comment_id } = req.params;
   const { comment } = req.body;
@@ -242,10 +205,9 @@ router.put("/commentsOfPhoto/:photo_id/:comment_id", authMiddleware, async (req,
     existingComment.comment = comment.trim();
     await photo.save();
 
-    const updatedPhoto = await getPhotoWithCommentUsers(photo_id);
-    return res.status(200).json(updatedPhoto);
-  } catch (error) {
-    return res.status(500).json({ message: "Unable to edit comment.", error: error.message });
+    return res.status(200).json({ message: "Comment updated successfully." });
+  } catch {
+    return res.status(500).json({ message: "Unable to edit comment." });
   }
 });
 
@@ -278,13 +240,13 @@ router.delete("/commentsOfPhoto/:photo_id/:comment_id", authMiddleware, async (r
     photo.comments.pull(existingComment._id);
     await photo.save();
 
-    const updatedPhoto = await getPhotoWithCommentUsers(photo_id);
-    return res.status(200).json(updatedPhoto);
-  } catch (error) {
-    return res.status(500).json({ message: "Unable to delete comment.", error: error.message });
+    return res.status(200).json({ message: "Comment deleted successfully." });
+  } catch {
+    return res.status(500).json({ message: "Unable to delete comment." });
   }
 });
 
+// POST /photos/new
 router.post("/photos/new", authMiddleware, upload.any(), async (req, res) => {
   const file = req.files && req.files[0];
 
@@ -307,8 +269,8 @@ router.post("/photos/new", authMiddleware, upload.any(), async (req, res) => {
       user_id: newPhoto.user_id,
       comments: [],
     });
-  } catch (error) {
-    return res.status(500).json({ message: "Unable to upload photo.", error: error.message });
+  } catch {
+    return res.status(500).json({ message: "Unable to upload photo." });
   }
 });
 
